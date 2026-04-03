@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Monthly Expense Split</title>
+    <style>
+        body { font-family: Arial; text-align: center; background:#f5f5f5; }
+        .box { background:white; padding:20px; margin:20px auto; width:90%; max-width:400px; border-radius:10px; }
+        input, select, button { padding:10px; margin:5px; width:90%; }
+        button { background:green; color:white; border:none; }
+        .danger { background:red; }
+        .list { text-align:left; font-size:14px; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>📅 Monthly Expense Split</h2>
+
+    <select id="name">
+        <option>Amit</option>
+        <option>Prashant</option>
+        <option>Ravi</option>
+    </select>
+
+    <input type="text" id="item" placeholder="Item">
+    <input type="number" id="amount" placeholder="Amount">
+
+    <button onclick="addExpense()">Add Expense</button>
+    <button onclick="calculate()">Calculate</button>
+    <button class="danger" onclick="resetMonth()">Reset Month</button>
+
+    <div id="output"></div>
+    <div id="history" class="list"></div>
+</div>
+
+<script>
+let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+
+function saveData() {
+    localStorage.setItem("expenses", JSON.stringify(expenses));
+}
+
+function addExpense() {
+    let name = document.getElementById("name").value;
+    let item = document.getElementById("item").value;
+    let amount = parseFloat(document.getElementById("amount").value);
+
+    if (!item || !amount) {
+        alert("Enter all fields");
+        return;
+    }
+
+    let date = new Date().toLocaleDateString();
+
+    expenses.push({name, item, amount, date});
+    saveData();
+
+    alert("Saved ✅");
+
+    document.getElementById("item").value = "";
+    document.getElementById("amount").value = "";
+
+    showHistory();
+}
+
+function showHistory() {
+    let text = "<h4>📜 All Entries:</h4>";
+
+    expenses.forEach(e => {
+        text += `<p>${e.date} - ${e.name} bought ${e.item} (₹${e.amount})</p>`;
+    });
+
+    document.getElementById("history").innerHTML = text;
+}
+
+function calculate() {
+    let total = 0;
+    let people = {Amit:0, Prashant:0, Ravi:0};
+
+    expenses.forEach(e => {
+        total += e.amount;
+        people[e.name] += e.amount;
+    });
+
+    let perPerson = total / 3;
+
+    let result = `<h3>Total ₹${total}</h3>`;
+    result += `<h4>Each ₹${perPerson.toFixed(2)}</h4>`;
+
+    for (let p in people) {
+        let bal = people[p] - perPerson;
+
+        if (bal > 0)
+            result += `<p>${p} gets ₹${bal.toFixed(2)}</p>`;
+        else
+            result += `<p>${p} pays ₹${Math.abs(bal).toFixed(2)}</p>`;
+    }
+
+    document.getElementById("output").innerHTML = result;
+}
+
+function resetMonth() {
+    if (confirm("Start new month? All data will be deleted!")) {
+        expenses = [];
+        saveData();
+        document.getElementById("output").innerHTML = "";
+        document.getElementById("history").innerHTML = "";
+    }
+}
+
+showHistory();
+</script>
+
+</body>
+</html>
